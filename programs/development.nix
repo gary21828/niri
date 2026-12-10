@@ -7,11 +7,14 @@
     # Assembler
     nasm
 
-    # Build dependencies
+    # C/C++ 
     binutils
     file
     gcc
     gdb
     gnumake
+
+    # Golang
+    go
   ];
 }

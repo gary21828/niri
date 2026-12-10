@@ -4,6 +4,7 @@
   # Noctalia Shell Home Manager module and modular user program configurations
   imports = [
     inputs.noctalia.homeModules.default
+    inputs.luciole.homeModules.default
 
     ./programs/packages.nix
     ./programs/neovim.nix
@@ -12,6 +13,7 @@
     ./programs/starship.nix
     ./programs/alacritty.nix
     ./programs/noctalia.nix
+    ./programs/luciole.nix
     ./programs/gtk.nix
     ./programs/qt.nix
     ./programs/niri.nix
@@ -20,10 +22,16 @@
   ];
 
   # Keep unchanged after initial installation (username and homeDirectory are set by the NixOS module).
-  home.stateVersion = "26.05";
+  home.stateVersion = "26.11";
 
   # Export XDG base directory environment variables
   xdg.enable = true;
+
+  # Generate the default directories
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+  };
 
   # Default applications. `enable` is required: without it Home Manager does
   # not manage `~/.config/mimeapps.list` at all and the entries below are

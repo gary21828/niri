@@ -18,8 +18,8 @@
     # Store optimization
     optimise = "nix store optimise";
 
-    # Search packages
-    search = "nix search --channel nixos-unstable";
+    # Search packages (flakes mode; nix search no longer takes --channel)
+    search = "nix search nixpkgs";
 
     # List system generations
     generations = "nixos-rebuild list-generations";

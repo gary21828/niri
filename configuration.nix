@@ -39,13 +39,14 @@
     };
   };
 
-  # Graphics (Intel; adjust for AMD/NVIDIA)
+  # Graphics (Intel HD 4600, Haswell / Gen7.5)
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
-      intel-media-driver # VA-API for Broadwell and newer
-      vpl-gpu-rt         # oneVPL for Gen12 and newer
-      libva-utils        # vainfo
+      # Haswell is too old for intel-media-driver (Gen8+) and vpl-gpu-rt
+      # (Gen12+); the legacy i965 driver provides VA-API on this GPU.
+      intel-vaapi-driver
+      libva-utils # vainfo
     ];
   };
 
@@ -124,8 +125,18 @@
       "nix-command"
       "flakes"
     ];
-    auto-optimise-store = true;
+
+    # Noctalia/Luciole binary cache (key from Luciole's installation docs).
+    # `extra-` keeps cache.nixos.org enabled alongside it.
+    extra-substituters = [ "https://noctalia.cachix.org" ];
+    extra-trusted-public-keys = [
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+    ];
   };
+
+  # Deduplicate the store on a daily timer instead of hashing every path while
+  # it is added (auto-optimise-store slowed down every build on this machine).
+  nix.optimise.automatic = true;
 
   # System packages (essentials; desktop apps in home-manager)
   environment.systemPackages = with pkgs; [
@@ -158,21 +169,12 @@
     VISUAL = "micro";
   };
 
-  # Polkit authentication agent for the niri session. Noctalia is started by
-  # niri's spawn-at-startup and handles idle/lock itself, so there is no
-  # separate swayidle/swaylock unit.
-  systemd.user.services.polkit-gnome-authentication-agent-1 = {
-    description = "polkit-gnome authentication agent";
-    wantedBy = [ "niri.service" ];
-    partOf = [ "niri.service" ];
-    after = [ "niri.service" ];
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
-      Restart = "on-failure";
-    };
-  };
+  # Polkit authentication agent. Do NOT add a systemd user unit for it:
+  # polkit_gnome (in environment.systemPackages) ships an XDG autostart entry,
+  # and niri's xdg-desktop-autostart.target already launches it. A second
+  # instance cannot register ("authentication agent already exists") and
+  # leaves a failed systemd unit behind.
 
   # Keep at the release initially installed on this machine.
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }

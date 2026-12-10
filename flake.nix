@@ -16,6 +16,13 @@
       url = "github:noctalia-dev/noctalia/cachix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Wayland file manager. Its Home Manager module is wired up in home.nix.
+    # The `cachix` branch pins the newest commit that CI has already pushed to
+    # https://noctalia.cachix.org. Do NOT add `inputs.nixpkgs.follows` here:
+    # overriding any input changes the derivation hash, so every update would
+    # be compiled from source instead of downloaded from the binary cache.
+    luciole.url = "github:noctalia-dev/luciole/cachix";
   };
 
   outputs =
