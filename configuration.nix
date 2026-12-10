@@ -29,21 +29,10 @@
   time.timeZone = "America/Edmonton";
   i18n.defaultLocale = "en_CA.UTF-8";
 
-  # Input method (Wayland Fcitx5 with Chinese addons)
-  i18n.inputMethod = {
-    enable = true;
-    type = "fcitx5";
-    fcitx5 = {
-      waylandFrontend = true;
-      addons = [ pkgs.qt6Packages.fcitx5-chinese-addons ];
-    };
-  };
-
   # Graphics (Intel HD 4600, Haswell / Gen7.5)
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
-      # Haswell is too old for intel-media-driver (Gen8+) and vpl-gpu-rt
       # (Gen12+); the legacy i965 driver provides VA-API on this GPU.
       intel-vaapi-driver
       libva-utils # vainfo
